@@ -110,12 +110,15 @@ def _update_param_with_optimizer(
         for i in range(len(optimizer.param_groups)):
             param_state = optimizer.state[param]
             del optimizer.state[param]
+            new_param_state = {}
             for key in param_state.keys():
                 if key != "step":
                     v = param_state[key]
-                    param_state[key] = optimizer_fn(key, v)
+                    new_param_state[key] = optimizer_fn(key, v)
+                else:
+                    new_param_state[key] = param_state[key]
             optimizer.param_groups[i]["params"] = [new_param]
-            optimizer.state[new_param] = param_state
+            optimizer.state[new_param] = new_param_state
 
 
 @torch.no_grad()
